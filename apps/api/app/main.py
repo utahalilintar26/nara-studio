@@ -7,6 +7,8 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes.health import router as health_router
+from app.api.v1.router import router as api_v1_router
+from app.core.errors import APIException, error_payload
 from app.core.logging import configure_logging
 
 configure_logging()
@@ -32,14 +34,25 @@ async def handle_http_error(request: Request, exc: StarletteHTTPException) -> JS
     return JSONResponse(
         status_code=exc.status_code,
         headers=exc.headers,
-        content={
-            "error": {
-                "code": "HTTP_ERROR",
-                "message": str(exc.detail),
-                "details": None,
-                "request_id": request.state.request_id,
-            }
-        },
+        content=error_payload(
+            code="HTTP_ERROR",
+            message=str(exc.detail),
+            details=None,
+            request_id=request.state.request_id,
+        ),
+    )
+
+
+@app.exception_handler(APIException)
+async def handle_api_error(request: Request, exc: APIException) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=error_payload(
+            code=exc.code,
+            message=exc.message,
+            details=exc.details,
+            request_id=request.state.request_id,
+        ),
     )
 
 
@@ -50,14 +63,12 @@ async def handle_validation_error(
 ) -> JSONResponse:
     return JSONResponse(
         status_code=422,
-        content={
-            "error": {
-                "code": "VALIDATION_ERROR",
-                "message": "Request validation failed.",
-                "details": exc.errors(),
-                "request_id": request.state.request_id,
-            }
-        },
+        content=error_payload(
+            code="VALIDATION_ERROR",
+            message="Request validation failed.",
+            details=exc.errors(),
+            request_id=request.state.request_id,
+        ),
     )
 
 
@@ -66,15 +77,14 @@ async def handle_unexpected_error(request: Request, exc: Exception) -> JSONRespo
     logger.exception("Unhandled request error", exc_info=exc)
     return JSONResponse(
         status_code=500,
-        content={
-            "error": {
-                "code": "INTERNAL_ERROR",
-                "message": "An unexpected error occurred.",
-                "details": None,
-                "request_id": request.state.request_id,
-            }
-        },
+        content=error_payload(
+            code="INTERNAL_ERROR",
+            message="An unexpected error occurred.",
+            details=None,
+            request_id=request.state.request_id,
+        ),
     )
 
 
 app.include_router(health_router)
+app.include_router(api_v1_router, prefix="/api/v1")

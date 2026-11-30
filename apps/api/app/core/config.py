@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     database_url: str
-    internal_api_key: SecretStr
+    internal_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     display_currency: str = "USD"
     asset_storage_root: str = "/app/data/assets"

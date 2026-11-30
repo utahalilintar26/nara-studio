@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.core.errors import error_payload
 from app.db.session import get_engine
 
 logger = logging.getLogger(__name__)
@@ -20,14 +21,12 @@ def health(request: Request) -> JSONResponse:
         logger.exception("Database health check failed")
         return JSONResponse(
             status_code=503,
-            content={
-                "error": {
-                    "code": "DATABASE_UNAVAILABLE",
-                    "message": "Database is not ready.",
-                    "details": None,
-                    "request_id": request.state.request_id,
-                }
-            },
+            content=error_payload(
+                code="DATABASE_UNAVAILABLE",
+                message="Database is not ready.",
+                details=None,
+                request_id=request.state.request_id,
+            ),
         )
 
     return JSONResponse(

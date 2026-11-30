@@ -1,8 +1,8 @@
 # Rencana Implementasi — Nara & Kawan Semesta Virtual Studio
 
 **Sumber kebutuhan:** [prd.md](./prd.md)  
-**Status:** Baseline disetujui; Tahap 0 selesai; Tahap 1 **Selesai / Runtime Verified**; Tahap 2 **sedang dikerjakan (Database Models & Migration)**.  
-**Batas pekerjaan saat ini:** Tahap 2 dibatasi pada database models, migration, seed, dan pengujian; berhenti sebelum schema Pydantic/API.
+**Status:** Baseline disetujui; Tahap 0 selesai; Tahap 1 **Selesai / Runtime Verified**; Tahap 2 **selesai untuk scope yang disetujui**; Tahap 3 belum dimulai.  
+**Batas pekerjaan saat ini:** Berhenti setelah schema Pydantic dan API inti Tahap 2; jangan mulai Agent Runtime sebelum review checkpoint.
 
 ## 1. Ringkasan kebutuhan sistem
 
@@ -140,6 +140,8 @@ Tahapan berikut menjaga integrasi bisa diverifikasi sejak awal, sambil mempertah
 
 ### Tahap 2 — Model domain dan API inti
 
+**Status: Selesai untuk scope yang disetujui.** Migration/seed runtime diverifikasi pemilik melalui GitHub Actions; endpoint inti dan stub diuji dengan FastAPI TestClient.
+
 1. Rancang model relasi serta migration untuk projects, agents, characters, worlds, episodes, tasks, agent_runs, artifacts, assets, memories, qc_reports, workflow_events, dan cost_logs.
 2. Implementasikan schema Pydantic dan API proyek, agent read/config, karakter, dunia, episode, task, artifact, dan health.
 3. Terapkan status/validasi, timestamp timezone-aware, UUID, JSONB hanya untuk konfigurasi yang memang fleksibel, index, serta aturan penghapusan selektif.
@@ -230,7 +232,7 @@ Rencana ini menggunakan asumsi konservatif berikut; mohon tinjau bersama rencana
 
 - **Tahap 0:** keputusan disepakati dan dicatat di `docs/decisions.md`.
 - **Tahap 1:** **Selesai / Runtime Verified**, berdasarkan konfirmasi pemilik bahwa runtime verification GitHub Actions berhasil.
-- **Tahap 2 (checkpoint aktif):** kerjakan model database, migration, seed, dan unit/integration tests terlebih dahulu; laporkan hasil lokal dan berhenti sebelum membuat schema/API endpoint.
+- **Tahap 2:** model, migration, seed, schema Pydantic, dan endpoint API inti telah diimplementasikan; laporan checkpoint disampaikan sebelum memulai Tahap 3.
 - **Setiap fase:** tampilkan perubahan, hasil test/verifikasi, keterbatasan, dan instruksi menjalankan yang relevan.
 - **Perubahan scope/keputusan teknologi:** minta persetujuan sebelum mengubah requirement atau menambah fitur di luar MVP.
 

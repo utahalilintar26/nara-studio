@@ -43,6 +43,27 @@ Check backend and database readiness at <http://localhost:8000/health>. Assets a
 
 Stop services with `docker compose down`. This preserves volumes. Do not use `docker compose down -v` unless you intend to delete local database and n8n data.
 
+## Core API
+
+The initial `/api/v1` endpoints are:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/api/v1/projects` | List or create projects |
+| GET | `/api/v1/projects/{id}` | Read a project |
+| GET | `/api/v1/agents` | List agents |
+| GET | `/api/v1/agents/{code}` | Read an agent by code |
+| GET, POST | `/api/v1/episodes` | List or create episodes |
+| GET | `/api/v1/episodes/{id}` | Read an episode |
+| GET | `/api/v1/episodes/{id}/artifacts` | List episode artifacts |
+| GET | `/api/v1/tasks/{id}` | Read a task |
+| POST | `/api/v1/episodes/{id}/produce` | Idempotent production stub |
+| POST | `/api/v1/internal/agent-runs` | Authenticated, idempotent agent-run stub |
+| POST | `/api/v1/internal/tasks/{id}/complete` | Authenticated task callback stub |
+| POST | `/api/v1/internal/tasks/{id}/fail` | Authenticated task callback stub |
+
+The production and agent-run stubs require an `Idempotency-Key` header (24-hour TTL) and return `202 Accepted` with `dispatch_status: "not_started"`; they do not call n8n or execute an agent. Task callback stubs also return `202`, but do not change task state. All `/api/v1/internal/*` endpoints require `X-Internal-Key`, matched against `INTERNAL_API_KEY` from `.env`. API errors use the G1 `error` envelope with `code`, `message`, `details`, and `request_id`.
+
 ## Runtime verification
 
 Run these checks in PowerShell from the repository root after preparing `.env`. They verify the pinned Compose configuration, build/start all four services, apply the initial migration against a fresh database, check service health and database isolation, and prove a database record survives a container restart. The first run must use an empty PostgreSQL volume so the init scripts create the separate application and n8n databases/roles. Existing volumes are not deleted by these instructions.
@@ -168,8 +189,8 @@ The persistence check inserts a record, restarts the stack, waits until all four
 
 The manual `workflow_dispatch` workflow at `.github/workflows/runtime-verify.yml` runs the same runtime checks on `ubuntu-latest`, including migration, service health, vector extension, populated credential grep, and database persistence across a restart. Ephemeral CI credentials are masked in logs. The workflow always runs `docker compose down -v` to remove only the CI runner's test volumes; on failure it emits `docker compose ps`, full service logs, and the current Alembic revision before cleanup.
 
-CI is an additional path for collecting runtime evidence when local Docker is unavailable, not a substitute for local runtime verification. **Verification with Docker Desktop/WSL2 on the intended local environment remains required before MVP release.** Keep the implementation-plan status at `source complete — runtime verification pending` until the runtime checkpoint is accepted.
+CI is an additional path for collecting runtime evidence when local Docker is unavailable, not a substitute for local runtime verification. The owner has accepted Tahap 1 as runtime verified; this workflow can also verify later migrations, including migration `0002`, after they are pushed. **Verification with Docker Desktop/WSL2 on the intended local environment remains required before MVP release.**
 
 ## Current implementation boundary
 
-The foundation includes service health monitoring and database readiness only. Production modules and AI execution are implemented in later approved phases. No character attributes are inferred from names, and no AI-generated content is represented as real output.
+The current API includes foundational project, agent, episode, task, and artifact reads/writes. Production dispatch and agent execution remain explicit stubs until their later approved phases. No character attributes are inferred from names, and no AI-generated content is represented as real output.

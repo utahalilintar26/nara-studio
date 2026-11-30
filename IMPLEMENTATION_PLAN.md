@@ -1,8 +1,8 @@
 # Rencana Implementasi — Nara & Kawan Semesta Virtual Studio
 
 **Sumber kebutuhan:** [prd.md](./prd.md)  
-**Status:** Baseline disetujui; Tahap 0 selesai; **source complete — runtime verification pending**.  
-**Batas pekerjaan:** Implementasi dibatasi pada Tahap 0–1 yang telah disetujui; berhenti setelah checkpoint Tahap 1.
+**Status:** Baseline disetujui; Tahap 0 selesai; Tahap 1 **Selesai / Runtime Verified**; Tahap 2 **sedang dikerjakan (Database Models & Migration)**.  
+**Batas pekerjaan saat ini:** Tahap 2 dibatasi pada database models, migration, seed, dan pengujian; berhenti sebelum schema Pydantic/API.
 
 ## 1. Ringkasan kebutuhan sistem
 
@@ -128,6 +128,8 @@ Tahapan berikut menjaga integrasi bisa diverifikasi sejak awal, sambil mempertah
 
 ### Tahap 1 — Foundation lokal dan backend minimum
 
+**Status: Selesai / Runtime Verified** — runtime verification dilaporkan berhasil melalui GitHub Actions oleh pemilik proyek.
+
 1. Inisialisasi repository mengikuti struktur yang disetujui, dokumentasi setup, `.gitignore`, dan `.env.example` tanpa secret.
 2. Buat Compose untuk frontend, FastAPI, PostgreSQL+pgvector, dan n8n; siapkan volume persisten, health check, jaringan internal, port lokal, dan database/role terpisah.
 3. Implementasikan konfigurasi backend, logging, error handling dasar, koneksi database, Alembic, dan migration awal termasuk extension pgvector.
@@ -227,8 +229,8 @@ Rencana ini menggunakan asumsi konservatif berikut; mohon tinjau bersama rencana
 ## 7. Checkpoint persetujuan dan laporan
 
 - **Tahap 0:** keputusan disepakati dan dicatat di `docs/decisions.md`.
-- **Tahap 1:** fondasi source/configuration sudah dibuat. Status tetap **source complete — runtime verification pending** sampai checklist runtime di README lulus, termasuk Compose, database kosong, health service, dan persistensi setelah restart.
-- **Checkpoint setelah verifikasi:** laporkan file, service yang berfungsi, hasil verifikasi, dan isu sebelum melanjutkan ke Tahap 2.
+- **Tahap 1:** **Selesai / Runtime Verified**, berdasarkan konfirmasi pemilik bahwa runtime verification GitHub Actions berhasil.
+- **Tahap 2 (checkpoint aktif):** kerjakan model database, migration, seed, dan unit/integration tests terlebih dahulu; laporkan hasil lokal dan berhenti sebelum membuat schema/API endpoint.
 - **Setiap fase:** tampilkan perubahan, hasil test/verifikasi, keterbatasan, dan instruksi menjalankan yang relevan.
 - **Perubahan scope/keputusan teknologi:** minta persetujuan sebelum mengubah requirement atau menambah fitur di luar MVP.
 

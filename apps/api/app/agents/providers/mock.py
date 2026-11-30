@@ -13,9 +13,11 @@ class MockLLMProvider(LLMProvider):
         response: BaseModel | Mapping[str, Any] | None = None,
         *,
         model: str = "mock",
+        usage: TokenUsage | None = None,
     ) -> None:
         self._response = response if response is not None else {"result": "Mock response"}
         self._model = model
+        self._usage = usage or TokenUsage(input_tokens=0, output_tokens=0, total_tokens=0)
 
     async def generate(
         self,
@@ -35,5 +37,5 @@ class MockLLMProvider(LLMProvider):
             output=parsed_output.model_dump(mode="json"),
             provider="mock",
             model=self._model,
-            usage=TokenUsage(),
+            usage=self._usage.model_copy(),
         )

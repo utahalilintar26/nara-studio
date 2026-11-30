@@ -26,7 +26,7 @@ def test_mock_provider_returns_validated_structured_output() -> None:
 
     assert response.output == {"result": "Mock response"}
     assert response.provider == "mock"
-    assert response.usage.input_tokens is None
+    assert response.usage.input_tokens == 0
 
 
 def test_mock_provider_rejects_output_that_does_not_match_schema() -> None:

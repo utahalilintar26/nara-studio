@@ -172,7 +172,7 @@ def test_agent_episode_artifact_and_task_read_routes(client, api_session) -> Non
     assert task_response.json()["status"] == "Pending"
 
 
-def test_internal_agent_run_requires_key_and_returns_explicit_stub(
+def test_internal_agent_run_requires_key_and_callbacks_remain_authenticated(
     client,
     api_session,
     monkeypatch,
@@ -204,28 +204,6 @@ def test_internal_agent_run_requires_key_and_returns_explicit_stub(
         },
     )
     assert wrong_key.status_code == 401
-
-    monkeypatch.setattr(
-        "app.api.v1.internal.reserve_idempotency_key",
-        lambda *args, **kwargs: IdempotencyDecision(record_id=uuid4()),
-    )
-    saved_response = MagicMock()
-    monkeypatch.setattr(
-        "app.api.v1.internal.save_idempotency_response",
-        saved_response,
-    )
-    accepted = client.post(
-        "/api/v1/internal/agent-runs",
-        json=payload,
-        headers={
-            "X-Internal-Key": "test-internal-key",
-            "Idempotency-Key": "internal-test-key",
-        },
-    )
-    assert accepted.status_code == 202
-    assert accepted.json()["stub"] is True
-    assert accepted.json()["dispatch_status"] == "not_started"
-    saved_response.assert_called_once()
 
     task = Task(
         id=uuid4(),

@@ -64,6 +64,12 @@ The initial `/api/v1` endpoints are:
 
 The production and agent-run stubs require an `Idempotency-Key` header (24-hour TTL) and return `202 Accepted` with `dispatch_status: "not_started"`; they do not call n8n or execute an agent. Task callback stubs also return `202`, but do not change task state. All `/api/v1/internal/*` endpoints require `X-Internal-Key`, matched against `INTERNAL_API_KEY` from `.env`. API errors use the G1 `error` envelope with `code`, `message`, `details`, and `request_id`.
 
+## Agent runtime infrastructure
+
+The initial runtime foundation provides `BaseAgent`, `AgentRegistry`, structured task/response models, a file-based prompt loader, `OpenAIAdapter`, and `MockLLMProvider`. Prompt files use `apps/api/app/agents/prompts/{agent_code}/{version}.md`; the loaded prompt's SHA-256 is included in the agent response. `OpenAIAdapter` reads `OPENAI_API_KEY` from settings/environment, applies a 30-second request timeout by default, and performs no more than three retries. Tests use the mock provider or injected clients and do not call OpenAI.
+
+No concrete agents or API execution routes use this infrastructure yet. No OpenAI calls are made during normal application startup or by the current API endpoints.
+
 ## Runtime verification
 
 Run these checks in PowerShell from the repository root after preparing `.env`. They verify the pinned Compose configuration, build/start all four services, apply the initial migration against a fresh database, check service health and database isolation, and prove a database record survives a container restart. The first run must use an empty PostgreSQL volume so the init scripts create the separate application and n8n databases/roles. Existing volumes are not deleted by these instructions.

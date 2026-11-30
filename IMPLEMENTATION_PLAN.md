@@ -1,8 +1,9 @@
 # Rencana Implementasi — Nara & Kawan Semesta Virtual Studio
 
 **Sumber kebutuhan:** [prd.md](./prd.md)  
-**Status:** Baseline disetujui; Tahap 0 selesai; Tahap 1 **Selesai / Runtime Verified**; Tahap 2 **selesai untuk scope yang disetujui**; Tahap 3 belum dimulai.  
-**Batas pekerjaan saat ini:** Berhenti setelah schema Pydantic dan API inti Tahap 2; jangan mulai Agent Runtime sebelum review checkpoint.
+**Status:** Baseline disetujui; Tahap 0 selesai; Tahap 1 **Selesai / Runtime Verified**; Tahap 2 **selesai untuk scope yang disetujui**; Tahap 3 Bagian 1 **selesai untuk checkpoint infrastruktur**.
+
+**Batas pekerjaan saat ini:** Berhenti setelah infrastruktur agen dan adapter provider; jangan mulai implementasi tujuh agen atau endpoint baru.
 
 ## 1. Ringkasan kebutuhan sistem
 
@@ -152,12 +153,12 @@ Tahapan berikut menjaga integrasi bisa diverifikasi sejak awal, sambil mempertah
 
 ### Tahap 3 — Agent runtime, output, dan biaya
 
-1. Buat BaseAgent, AgentRegistry, schema output, versioning prompt, dan konfigurasi model/provider.
-2. Buat OpenAI adapter dengan validasi output, timeout, logging, token, dan penanganan error eksplisit; rahasiakan API key.
+1. Buat BaseAgent, AgentRegistry, schema output, versioning prompt, dan konfigurasi model/provider. **Bagian 1 selesai:** runtime dasar, registry, schema, dan prompt loader tersedia.
+2. Buat OpenAI adapter dengan validasi output, timeout, logging, token, dan penanganan error eksplisit; rahasiakan API key. **Bagian 1 selesai:** adapter OpenAI dan provider mock telah dibuat; pemanggilan API nyata belum dijalankan.
 3. Implementasikan tujuh agent bertahap dengan tanggung jawab sesuai PRD; mulai dari Director, Creative Director, dan Scriptwriter sebagai rantai minimum yang bernilai.
 4. Implementasikan pencatatan agent run, prompt/model version, artifact, penggunaan token, snapshot tarif, dan status eksekusi.
 5. Implementasikan task persisten dan endpoint internal yang terautentikasi/idempoten untuk memulai, menyelesaikan, dan menggagalkan task.
-6. Tambahkan unit test agent dengan provider stub dan test kontrak; uji provider nyata hanya bila kredensial disediakan.
+6. Tambahkan unit test agent dengan provider stub dan test kontrak; uji provider nyata hanya bila kredensial disediakan. **Bagian 1 selesai:** unit test registry, mock provider, prompt loader, dan adapter terisolasi tersedia.
 
 **Kriteria keluar:** output terstruktur tervalidasi, dapat ditelusuri, dan kegagalan tidak ditandai sebagai sukses.
 
@@ -233,6 +234,7 @@ Rencana ini menggunakan asumsi konservatif berikut; mohon tinjau bersama rencana
 - **Tahap 0:** keputusan disepakati dan dicatat di `docs/decisions.md`.
 - **Tahap 1:** **Selesai / Runtime Verified**, berdasarkan konfirmasi pemilik bahwa runtime verification GitHub Actions berhasil.
 - **Tahap 2:** model, migration, seed, schema Pydantic, dan endpoint API inti telah diimplementasikan; laporan checkpoint disampaikan sebelum memulai Tahap 3.
+- **Tahap 3 Bagian 1:** infrastruktur agen, adapter OpenAI/mock, prompt loader, dan unit test telah diimplementasikan; tujuh agen dan endpoint runtime belum dimulai.
 - **Setiap fase:** tampilkan perubahan, hasil test/verifikasi, keterbatasan, dan instruksi menjalankan yang relevan.
 - **Perubahan scope/keputusan teknologi:** minta persetujuan sebelum mengubah requirement atau menambah fitur di luar MVP.
 

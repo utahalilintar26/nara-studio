@@ -28,6 +28,7 @@ Versi berikut dipilih untuk implementasi awal dan dikunci eksplisit. Tag image d
 | psycopg2-binary | `2.9.13` |
 | Pydantic / pydantic-settings | `2.14.4` / `2.16.3` |
 | pgvector Python | `0.5.1` |
+| OpenAI Python SDK | `3.60.0`, ditambahkan untuk Agent Runtime Tahap 3 |
 | Python lock tool | `uv 0.13.10` |
 
 Dependency langsung dipin exact-version di manifest. `uv.lock` dan `package-lock.json` mengunci graph transitive agar instalasi dapat direproduksi. Versi image sengaja tidak memakai tag `latest`.

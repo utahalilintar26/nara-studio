@@ -1,0 +1,5 @@
+\getenv n8n_db_password N8N_DB_PASSWORD
+
+CREATE ROLE n8n LOGIN PASSWORD :'n8n_db_password';
+CREATE DATABASE nara_n8n OWNER n8n;
+REVOKE CONNECT ON DATABASE nara FROM n8n;
